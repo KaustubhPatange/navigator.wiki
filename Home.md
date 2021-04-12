@@ -1,1 +1,1 @@
-Navigate to other pages from sidebar
+Navigate to other pages from side menu.
