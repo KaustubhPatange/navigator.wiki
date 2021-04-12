@@ -1,0 +1,1 @@
+Navigate to other pages from sidebar
