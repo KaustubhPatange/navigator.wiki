@@ -1,6 +1,6 @@
 The code sets up bottom navigation in a fragment (the same can be followed for activity). 
 
-The snippet explains a very small part of the actual setup. See the [bottom navigation](https://github.com/KaustubhPatange/navigator/tree/master/samples/bottom-navigation-sample) sample for complete options.
+The snippet covers a very small part of the actual setup. See the [bottom navigation](https://github.com/KaustubhPatange/navigator/tree/master/samples/bottom-navigation-sample) sample for complete options.
 
 ```kotlin
 class MainFragment : ValueFragment(), NavigatorTransmitter {
