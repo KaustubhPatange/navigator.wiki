@@ -22,10 +22,20 @@ implementation "io.github.kaustubhpatange:navigator-extensions:<version>"
 
 - ### navigator-bottom-navigation
 
-Bottom navigation menu implementation through Navigator that can automatically handle navigation.
+Bottom navigation menu implementation through Navigator which will automatically handle everything.
 
 ![Maven Central](https://img.shields.io/maven-central/v/io.github.kaustubhpatange/navigator-bottom-navigation)
 
 ```groovy
 implementation "io.github.kaustubhpatange:navigator-bottom-navigation:<version>"
 ``` 
+
+- ### navigator-tab-navigation
+
+Tab navigation implementation through Navigator which will automatically handle everything.
+
+![Maven Central](https://img.shields.io/maven-central/v/io.github.kaustubhpatange/navigator-tab-navigation)
+
+```groovy
+implementation "io.github.kaustubhpatange:navigator-tab-navigation:<version>"
+```
