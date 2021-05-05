@@ -1,6 +1,6 @@
 The code sets up tab layout navigation in a fragment (the same can be followed for activity).
 
-The snippet covers a very small part of the actual setup. Check the [navigation sample](https://github.com/KaustubhPatange/navigator/tree/master/samples/navigation-sample) for complete options.
+The snippet covers a very small part of the actual setup. Check the [navigation sample](https://github.com/KaustubhPatange/navigator/tree/master/samples/navigation-sample) for complete example.
 
 ```kotlin
 class HomeFragment : ValueFragment(R.layout.fragment_home), NavigatorTransmitter {
