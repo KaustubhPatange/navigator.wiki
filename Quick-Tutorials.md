@@ -47,6 +47,7 @@ val args = MyArgs(
     name = "John",
     age = 20
 )
+
 navigator.navigate(MyFragment::class, NavOptions(args = args))
 ```
 
@@ -59,6 +60,8 @@ class MyFragment : ValueFragment() {
         if (hasKeyArgs()) {
             val args = getKeyArgs<MyArgs>()
             println("Name: ${args.name}, Age: ${args.age}")
+
+            // clearArgs() // (optional) to consume args.
         }
     }
 }
