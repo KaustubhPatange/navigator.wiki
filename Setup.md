@@ -2,7 +2,7 @@ All the components that the `navigator` uses are separated into different depend
 
 - ### navigator
 
-The core dependency for getting Navigator instance & using it across the project.
+The core dependency for creating instance of Navigator & using it across the project.
 
 ![Maven Central](https://img.shields.io/maven-central/v/io.github.kaustubhpatange/navigator)
 
@@ -28,7 +28,7 @@ Bottom navigation menu implementation through Navigator which will automatically
 
 ```groovy
 implementation "io.github.kaustubhpatange:navigator-bottom-navigation:<version>"
-``` 
+```
 
 - ### navigator-tab-navigation
 
