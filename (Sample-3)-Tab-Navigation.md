@@ -12,11 +12,11 @@ class HomeFragment : ValueFragment(R.layout.fragment_home), NavigatorTransmitter
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         val binding = FragmentHomeBinding.bind(view)
-        navigator = Navigator(childFragmentManager, binding.container)
+        navigator = Navigator.with(this, savedInstanceState).initialize(binding.container)
 
         // Actual tab navigation setup. Rest is handled for you including selection change,
         // animations, many more.
-        navigator.install(this, object: Navigator.TabNavigation() {
+        navigator.install(object: Navigator.TabNavigation() {
             // The @IdRes of the TabLayout
             override val tabLayoutId: Int = R.id.tabLayout
 
@@ -37,6 +37,6 @@ class HomeFragment : ValueFragment(R.layout.fragment_home), NavigatorTransmitter
 ```
 
 ```kotlin
-class FirstFragment : ValueFragment() // or Fragment
+class FirstFragment : ValueFragment()
 class SecondFragment : ValueFragment()
 ```

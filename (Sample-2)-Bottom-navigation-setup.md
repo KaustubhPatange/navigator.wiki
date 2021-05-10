@@ -1,4 +1,4 @@
-The code sets up bottom navigation in a fragment (the same can be followed for activity). 
+The code sets up bottom navigation in a fragment (the same can be followed for activity).
 
 The snippet covers a very small part of the actual setup. Check the [navigation sample](https://github.com/KaustubhPatange/navigator/tree/master/samples/navigation-sample) for complete example.
 
@@ -12,11 +12,11 @@ class MainFragment : ValueFragment(), NavigatorTransmitter {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         ...
-        navigator = Navigator(childFragmentManager, binding.container)
+        navigator = Navigator.with(this, savedInstanceState).initialize(binding.container)
 
         // Actual bottom navigation setup. Rest is handled for you including selection change,
-        // animations, many more. 
-        navigator.install(this, object : Navigator.BottomNavigation(){
+        // animations, many more.
+        navigator.install(object : Navigator.BottomNavigation(){
             // The @IdRes of the BottomNavigationView
             override val bottomNavigationViewId: Int = R.id.bottom_nav
 

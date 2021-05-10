@@ -11,10 +11,13 @@
 
 ```kotlin
 // initialize Navigator
-val navigator = Navigator(fragmentManager, findViewById(R.id.fragment_container))
+val navigator = Navigator.with(this, savedStateInstance)
+    .initialize(findViewById(R.id.fragment_container))
 // actual call
 navigator.navigate(MyFragment::class)
 ```
+
+Note: The host in which **Navigator** is set up must implement `NavigationTransmittor` interface to propogate `navigator` instance to its child fragments.
 
 ### Navigate to a Fragment but remember the transaction
 
@@ -73,7 +76,13 @@ val options = NavOptions(
     animation = Animation.Fade // or SlideInRight, SlideInLeft, etc.
 )
 
-// TODO: Write docs for custom one.
+// Supported "anim", "animator", or "transition"
+val options = NavOptions(
+    animation = Animation.Custom(
+        destinationEntering = R.anim.slide_from_right,
+        currentExiting = R.anim.fade
+    )
+)
 
 /**
  * Shared element transition.
@@ -96,28 +105,36 @@ navigator.navigate(MyFragment::class, options)
 ### Navigation with single top instance or `popUpTo`
 
 - If you've used Jetpack Navigation Component, there is a concept of single top instance or `popUpTo` when defining action. Basically, it helps you to clear backstack upto certain fragments.
-- In case of `singleTopInstance` only one instance of such fragment are allowed in backstack. If there are multiple instance of this fragment the previous one will be removed & the current one will be placed. This behavior is default in **Navigator**, however it can be changed by providing a custom unique backstack name everytime.
+- In case of `singleTopInstance` only one instance of such fragment are allowed in backstack. If there are multiple instance of this fragment the previous one will be removed & the current one will be placed.
 
 - **Clearing all previous backstack when navigating,**
 
 ```kotlin
 val options = NavOptions(
-    clearAllHistory = true
+    historyOptions = HistoryOptions.ClearHistory
 )
 
 navigator.navigateTo(MyFragment::class, options)
 ```
 
-- **Multiple instances of same fragment,** This is done by providing unique backstack name.
+- **Maintain single instance of the fragment,**
 
 ```kotlin
-class MyFragment : ValueFragment() {
-    override val backStackName: String = "MyFragment_base_${Random.nextInt(0, 1000)}" // In future releases this might be auto-generated.
-    ...
-}
+val options = NavOptions(
+    historyOptions = HistoryOptions.SingleTopInstance
+)
 
-navigator.navigateTo(MyFragment::class, ...) // unique instance 1
-navigator.navigateTo(MyFragment::class, ...) // unique instance 2
+navigator.navigateTo(MyFragment::class, options)
+```
+
+- **Clear history up to specific Fragment class or backstack name,**
+
+```kotlin
+val options = NavOptions(
+    historyOptions = HistoryOptions.PopToFragment(PreviousFragment::class, all = false) // or PopToBackStack
+)
+
+navigator.navigateTo(MyFragment::class, options)
 ```
 
 ### Navigate to a BottomSheet or Dialog Fragment
@@ -132,6 +149,7 @@ navigator.show(MyBottomSheetDialog::class, ...)
 
 ```kotlin
 getParentNavigator().show(MyBottomSheetDialog::class, ...) // this uses parent's FragmentManager.
+// or
 getSimpleNavigator().show(MyBottomSheetDialog::class, ...) // this uses child's FragmentManager (recommended).
 ```
 
