@@ -32,7 +32,7 @@ class FirstFragment : ValueFragment(R.layout...) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         ...
         // Check if any key arguments exist so to use further.
-        if (hasKeyArgs()) {
+        if (hasKeyArgs<Args>()) {
             val args = getKeyArgs<Args>()
             Log.e(TAG, args.data)
             ...

@@ -57,7 +57,7 @@ navigator.navigate(MyFragment::class, NavOptions(args = args))
 class MyFragment : ValueFragment() {
     override fun onViewCreated(...) {
         ...
-        if (hasKeyArgs()) {
+        if (hasKeyArgs<MyArgs>()) {
             val args = getKeyArgs<MyArgs>()
             println("Name: ${args.name}, Age: ${args.age}")
 
@@ -161,7 +161,7 @@ class MyBottomSheetDialog : BottomSheetDialogFragment() {
     override fun onViewCreated(...) {
         ...
         // optional arguments you can pass when calling navigator.show()
-        if (hasKeyArgs()) {
+        if (hasKeyArgs<MyArgs>()) {
             val args = getKeyArgs<MyArgs>()
             // process arguments..
         }
