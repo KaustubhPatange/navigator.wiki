@@ -3,20 +3,22 @@ The code sets up tab layout navigation in a fragment (the same can be followed f
 The snippet covers a very small part of the actual setup. Check the [navigation sample](https://github.com/KaustubhPatange/navigator/tree/master/samples/navigation-sample) for complete example.
 
 ```kotlin
-class HomeFragment : ValueFragment(R.layout.fragment_home), NavigatorTransmitter {
-    private lateinit var navigator: Navigator
+class HomeFragment : ValueFragment(R.layout.fragment_home), FragmentNavigator.Transmitter {
+    private lateinit var navigator: FragmentNavigator
     private lateinit var tabController: TabNavigationController
 
-    override fun getNavigator(): Navigator = navigator
+    override fun getNavigator(): FragmentNavigator = navigator
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         val binding = FragmentHomeBinding.bind(view)
-        navigator = Navigator.with(this, savedInstanceState).initialize(binding.container)
+        navigator = Navigator.with(this, savedInstanceState)
+            .set(FragmentNavigator::class)
+            .initialize(binding.container)
 
         // Actual tab navigation setup. Rest is handled for you including selection change,
         // animations, many more.
-        navigator.install(object: Navigator.TabNavigation() {
+        navigator.install(object: FragmentNavigator.TabNavigation() {
             // The @IdRes of the TabLayout
             override val tabLayoutId: Int = R.id.tabLayout
 

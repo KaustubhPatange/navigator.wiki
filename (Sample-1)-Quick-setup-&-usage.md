@@ -1,20 +1,22 @@
-The sample code shows the setup of `navigator` in Activity or Fragment & then navigates to `FirstFragment`.
+The sample code shows the setup of `FragmentNavigator` in Activity or Fragment & then navigates to `FirstFragment`.
 
 ```kotlin
-class MainActivity : AppCompatActivity(), NavigatorTransmitter {
-    private lateinit var navigator: Navigator
+class MainActivity : AppCompatActivity(), FragmentNavigator.Transmitter {
+    private lateinit var navigator: FragmentNavigator
 
-    // The host must implement NavigatorTransmitter interface so that
-    // all it's child fragment get the same Navigator instance.
-    override fun getNavigator(): Navigator = navigator
+    // The host must implement FragmentNavigator.Transmitter interface so
+    // that all it's child fragment get the same Navigator instance.
+    override fun getNavigator(): FragmentNavigator = navigator
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super...
         // For Fragment setup use childFragmentManager
-        navigator = Navigator.with(this, savedInstanceState).initialize(findViewById(R.id.container))
+        navigator = Navigator.with(this, savedInstanceState)
+            .set(FragmentNavigator::class)
+            .initialize(findViewById(R.id.container))
 
         // Optional navigation options to be passed
-        val options = Navigator.NavOptions(
+        val options = FragmentNavigator.NavOptions(
             args = FragmentFirst.Args(data = "Sample string", ...), // data class as argument.
             animation = AnimationDefinition.Fade, // supports anim, animator & androidx.transition resource types as well.
             remember = true, // Equivalent to addToBackStack.
@@ -23,6 +25,12 @@ class MainActivity : AppCompatActivity(), NavigatorTransmitter {
 
         // This will navigate to FirstFragment
         navigator.navigateTo(FragmentFirst::class, options)
+    }
+
+    // Override back press to check if backstack is empty & finish.
+    override fun onBackPressed() {
+        if (navigator.canFinish())
+            super.onBackPressed()
     }
 }
 ```

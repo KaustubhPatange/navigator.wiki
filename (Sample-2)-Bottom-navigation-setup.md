@@ -3,20 +3,22 @@ The code sets up bottom navigation in a fragment (the same can be followed for a
 The snippet covers a very small part of the actual setup. Check the [navigation sample](https://github.com/KaustubhPatange/navigator/tree/master/samples/navigation-sample) for complete example.
 
 ```kotlin
-class MainFragment : ValueFragment(), NavigatorTransmitter {
-    private lateinit var navigator: Navigator
+class MainFragment : ValueFragment(), FragmentNavigator.Transmitter {
+    private lateinit var navigator: FragmentNavigator
 
-    // The host must implement NavigatorTransmitter interface so that
-    // all it's child fragment get the same Navigator instance.
-    override fun getNavigator(): Navigator = navigator
+    // The host must implement FragmentNavigator.Transmitter interface so
+    // that all it's child fragment get the same Navigator instance.
+    override fun getNavigator(): FragmentNavigator = navigator
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         ...
-        navigator = Navigator.with(this, savedInstanceState).initialize(binding.container)
+        navigator = Navigator.with(this, savedInstanceState)
+            .set(FragmentNavigator::class)
+            .initialize(binding.container)
 
         // Actual bottom navigation setup. Rest is handled for you including selection change,
         // animations, many more.
-        navigator.install(object : Navigator.BottomNavigation(){
+        navigator.install(object : FragmentNavigator.BottomNavigation(){
             // The @IdRes of the BottomNavigationView
             override val bottomNavigationViewId: Int = R.id.bottom_nav
 
@@ -40,7 +42,7 @@ class MainFragment : ValueFragment(), NavigatorTransmitter {
 ```
 
 ```kotlin
-class HomeFragment() : Fragment() // or ValueFragment
-class BackupFragment() : Fragment()
-class SettingFragment() : Fragment()
+class HomeFragment() : ValueFragment() // or ValueFragment
+class BackupFragment() : ValueFragment()
+class SettingFragment() : ValueFragment()
 ```

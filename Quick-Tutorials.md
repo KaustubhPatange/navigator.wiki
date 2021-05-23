@@ -12,6 +12,7 @@
 ```kotlin
 // initialize Navigator
 val navigator = Navigator.with(this, savedStateInstance)
+    .set(FragmentNavigator::class)
     .initialize(findViewById(R.id.fragment_container))
 // actual call
 navigator.navigate(MyFragment::class)
@@ -24,7 +25,7 @@ Note: The host in which **Navigator** is set up must implement `NavigationTransm
 Why? Because **Navigator** does not add your fragment transaction to `backstack`. You must explicitly specify this, so that on pressing back button (or navigating up) would take you back to the previous fragment.
 
 ```kotlin
-navigator.navigate(MyFragment::class, NavOptions(remember = true))
+navigator.navigate(MyFragment::class, FragmentNavigator.NavOptions(remember = true))
 ```
 
 ### Navigation with typed arguments
@@ -48,7 +49,7 @@ val args = MyArgs(
     age = 20
 )
 
-navigator.navigate(MyFragment::class, NavOptions(args = args))
+navigator.navigate(MyFragment::class, FragmentNavigator.NavOptions(args = args))
 ```
 
 - Parse the arguments in the destination fragment. The destination fragment must extend from `ValueFragment`.
@@ -75,12 +76,12 @@ class MyFragment : ValueFragment() {
 
 ```kotlin
 // A simple fade transition.
-val options = NavOptions(
+val options = FragmentNavigator.NavOptions(
     animation = Animation.Fade // or SlideInRight, SlideInLeft, etc.
 )
 
 // Supported "anim", "animator", or "transition"
-val options = NavOptions(
+val options = FragmentNavigator.NavOptions(
     animation = Animation.Custom(
         destinationEntering = R.anim.slide_from_right,
         currentExiting = R.anim.fade
@@ -92,7 +93,7 @@ val options = NavOptions(
  * - In xml set android:transitionName on the view eg: cardView (Fragment A)
  * - (Fragment B) set android:transitionName on the view to share the transition eg: "heroCard".
  */
-val options = NavOptions(
+val options = FragmentNavigator.NavOptions(
     animation = Animation.Shared(
         elements = mapOf(
             binding.cardView to "heroCard"
@@ -113,7 +114,7 @@ navigator.navigate(MyFragment::class, options)
 - **Clearing all previous backstack when navigating,**
 
 ```kotlin
-val options = NavOptions(
+val options = FragmentNavigator.NavOptions(
     historyOptions = HistoryOptions.ClearHistory
 )
 
@@ -123,7 +124,7 @@ navigator.navigateTo(MyFragment::class, options)
 - **Maintain single instance of the fragment,**
 
 ```kotlin
-val options = NavOptions(
+val options = FragmentNavigator.NavOptions(
     historyOptions = HistoryOptions.SingleTopInstance
 )
 
@@ -133,7 +134,7 @@ navigator.navigateTo(MyFragment::class, options)
 - **Clear history up to specific Fragment class or backstack name,**
 
 ```kotlin
-val options = NavOptions(
+val options = FragmentNavigator.NavOptions(
     historyOptions = HistoryOptions.PopToFragment(PreviousFragment::class, all = false) // or PopToBackStack
 )
 
