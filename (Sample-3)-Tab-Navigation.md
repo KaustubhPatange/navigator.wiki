@@ -13,7 +13,7 @@ class HomeFragment : ValueFragment(R.layout.fragment_home), FragmentNavigator.Tr
         super.onViewCreated(view, savedInstanceState)
         val binding = FragmentHomeBinding.bind(view)
         navigator = Navigator.with(this, savedInstanceState)
-            .set(FragmentNavigator::class)
+            .setNavigator(FragmentNavigator::class)
             .initialize(binding.container)
 
         // Actual tab navigation setup. Rest is handled for you including selection change,

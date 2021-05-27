@@ -12,7 +12,7 @@ class MainActivity : AppCompatActivity(), FragmentNavigator.Transmitter {
         super...
         // For Fragment setup use childFragmentManager
         navigator = Navigator.with(this, savedInstanceState)
-            .set(FragmentNavigator::class)
+            .setNavigator(FragmentNavigator::class)
             .initialize(findViewById(R.id.container))
 
         // Optional navigation options to be passed

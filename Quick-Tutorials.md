@@ -12,7 +12,7 @@
 ```kotlin
 // initialize Navigator
 val navigator = Navigator.with(this, savedStateInstance)
-    .set(FragmentNavigator::class)
+    .setNavigator(FragmentNavigator::class)
     .initialize(findViewById(R.id.fragment_container))
 // actual call
 navigator.navigate(MyFragment::class)

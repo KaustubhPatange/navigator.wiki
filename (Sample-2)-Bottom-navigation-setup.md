@@ -13,7 +13,7 @@ class MainFragment : ValueFragment(), FragmentNavigator.Transmitter {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         ...
         navigator = Navigator.with(this, savedInstanceState)
-            .set(FragmentNavigator::class)
+            .setNavigator(FragmentNavigator::class)
             .initialize(binding.container)
 
         // Actual bottom navigation setup. Rest is handled for you including selection change,
