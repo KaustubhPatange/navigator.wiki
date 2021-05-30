@@ -10,12 +10,10 @@
 ### Navigate to Fragment
 
 ```kotlin
-// initialize Navigator
+// initialize Navigator & with start destination as MyFragment.
 val navigator = Navigator.with(this, savedStateInstance)
     .setNavigator(FragmentNavigator::class)
-    .initialize(findViewById(R.id.fragment_container))
-// actual call
-navigator.navigate(MyFragment::class)
+    .initialize(findViewById(R.id.fragment_container), /*optional*/ Destination.of(MyFragment::class))
 ```
 
 Note: The host in which **Navigator** is set up must implement `NavigationTransmittor` interface to propogate `navigator` instance to its child fragments.
