@@ -1,13 +1,13 @@
 ## Table of contents
 
-- [Navigate to a Fragment](#navigate-to-fragment)
+- [Initialize Navigator & navigate to start destination](#initialize-&-navigate-to-start-destinationt)
 - [Navigate to a Fragment but remember the transaction](#navigate-to-a-Fragment-but-remember-the-transaction)
 - [Navigation with typed arguments](#navigation-with-typed-arguments)
 - [Navigation with animation](#navigation-with-animation)
 - [Navigation with single top instance or `popUpTo`](#navigation-with-single-top-instance-or-popUpTo)
 - [Navigate to a BottomSheet or Dialog Fragment](#navigate-to-a-bottomSheet-or-dialog-fragment)
 
-### Navigate to Fragment
+### Initialize Navigator & navigate to start destination
 
 ```kotlin
 // initialize Navigator & with start destination as MyFragment.
@@ -15,6 +15,8 @@ val navigator = Navigator.with(this, savedStateInstance)
     .setNavigator(FragmentNavigator::class)
     .initialize(findViewById(R.id.fragment_container), /*optional*/ Destination.of(MyFragment::class))
 ```
+
+Furthermore, to navigate to other destination you can call `navigator.navigateTo()` or `navigator.show()` respectively.
 
 Note: The host in which **Navigator** is set up must implement `NavigationTransmittor` interface to propogate `navigator` instance to its child fragments.
 
@@ -25,6 +27,20 @@ Why? Because **Navigator** does not add your fragment transaction to `backstack`
 ```kotlin
 navigator.navigate(MyFragment::class, FragmentNavigator.NavOptions(remember = true))
 ```
+
+```kotlin
+class MyFragment : ValueFragment(...) {
+    override fun onBackPressed() : Boolean {
+        if (condition-true) {
+            // do something to make condition false.
+            return true
+        }
+        return super.onBackPressed() // this call will remove the fragment.
+    }
+}
+```
+
+Now when you call `navigator.goBack()` from the host or when back button is pressed (assuming your setup is [correct](<https://github.com/KaustubhPatange/navigator/wiki/(Sample-1)-Quick-setup-&-usage>)), `FragmentNavigator` will first decide whether it is safe to remove this fragment from the backstack & then a call to `onBackPressed()` will be invoked & based on the results the remove operation is performed.
 
 ### Navigation with typed arguments
 
