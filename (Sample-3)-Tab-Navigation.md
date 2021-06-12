@@ -29,7 +29,7 @@ class HomeFragment : ValueFragment(R.layout.fragment_home), FragmentNavigator.Tr
             )
 
             // Slide from left/right animation when selection is changed.
-            override val fragmentNavigationTransition: Animation = Animation.Slide
+            override val fragmentNavigationTransition: Animation = Animation.SlideHorizontally
 
             // Retains the view of the fragment so that it will not be destroyed on selecting the different tab.
             override val fragmentViewRetentionType: Navigator.ViewRetention = ViewRetention.RETAIN

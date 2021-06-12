@@ -35,7 +35,7 @@ class MainFragment : ValueFragment(), FragmentNavigator.Transmitter {
                 )
 
             // Slide from left/right animation when selection is changed.
-            override val fragmentNavigationTransition = Animation.Slide
+            override val fragmentNavigationTransition = Animation.SlideHorizontally
         })
     }
 }
