@@ -46,7 +46,7 @@ fun FirstScreen(data: String, changed: (screen: Route) -> Unit) {...}
 fun SecondScreen() {...}
 ```
 
-The `Route` is parcelable as it will ensure that the state of navigation will be persist accross configuration change.
+The `Route` is parcelable as it will ensure that the state of navigation will persist accross configuration change.
 
 ### Setup Navigation in MainScreen
 
