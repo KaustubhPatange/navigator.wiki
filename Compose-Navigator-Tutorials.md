@@ -3,7 +3,7 @@ These are small tutorials that covers some specific implementation detail.
 ## Table of contents
 
 - [Navigating with animation](#navigating-with-animation)
-- [Navigate with single top instance & `popUpTo`](#navigate-with-single-top-instance-&-popUpTo)
+- [Navigate with single top instance or `popUpTo`](#navigate-with-single-top-instance-or-popUpTo)
 
 ### Navigating with animation
 
@@ -20,7 +20,7 @@ controller.navigateTo(dest) {
 
 On back press/back navigation these enter, exit animation will be played in reversed order. These information is also preserved accross configuration & process death.
 
-### Navigate with single top instance & `popUpTo`
+### Navigate with single top instance or `popUpTo`
 
 ```kotlin
 controller.navigateTo(dest) {
