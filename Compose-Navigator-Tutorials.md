@@ -11,15 +11,15 @@ These are small tutorials that covers some specific implementation detail.
 When you declare a Route say a `sealed` class (shown in [Quick setup](https://github.com/KaustubhPatange/navigator/wiki/Compose-Navigator-Setup#define-a-route)), the constructor parameters of the individual destination becomes the argument for that destination.
 
 ```kotlin
-// see Quick setup to see the full example.
+// Go to Quick setup guide to see the full example.
 navigator.Setup(...) { controller, dest ->
     when(dest) {
-        is Route.First -> FirstScreen(dest.data, onChanged)
+        is MainRoute.First -> FirstScreen(dest.data, onChanged)
     }
 }
 ```
 
-Kotlin's `is` keyword will smartly cast the `dest` to the type we specified.
+Kotlin's `is` keyword will smartly cast the `dest` to the type we have specified so that we can easily access the arguments.
 
 ### Navigating with animation
 

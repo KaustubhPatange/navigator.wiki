@@ -27,24 +27,26 @@ The `savedInstanceState` will ensure that all the necessary backstack operations
 
 ### Define a route
 
-Destinations can be represented as either an `enum` or a `sealed` class.
+Destinations can be represented as children of a `sealed` class.
 
 The constructor parameters becomes the arguments for the destination screen. Note, only data types that can be stored in a bundle are supported.
 
 ```kotlin
-sealed class Route : Parcelable {
+sealed class MainRoute : Parcelable {
     @Parcelize
-    data class First(val data: String) : Route()
+    data class First(val data: String) : MainRoute(), Route
     @Parcelize
-    data class Second(val data: String) : Route()
+    data class Second(val data: String) : MainRoute(), Route
 }
 
-@Composable // associated with Route.First
+@Composable // associated with MainRoute.First
 fun FirstScreen(data: String, changed: (screen: Route) -> Unit) {...}
 
-@Composable // associated with Route.Second
+@Composable // associated with MainRoute.Second
 fun SecondScreen() {...}
 ```
+
+You must also implement `com.kpstv.navigator.compose.Route` interface on each destination to ensure the correct working of `SaveStateProvider` across recomposition.
 
 The `Route` is parcelable as it will ensure that the state of navigation will persist accross configuration change.
 
@@ -53,13 +55,13 @@ The `Route` is parcelable as it will ensure that the state of navigation will pe
 ```kotlin
 @Composable
 fun MainScreen(navigator: ComposeNavigator) {
-    navigator.Setup(initial = route) { controller, dest ->
-        val onChanged: (screen: Route) -> Unit = { value ->
+    navigator.Setup(initial = MainRoute.First as MainRoute) { controller, dest ->
+        val onChanged: (screen: MainRoute) -> Unit = { value ->
             controller.navigateTo(value)
         }
         when (dest) {
-            is Route.First -> FirstScreen(dest.data, onChanged)
-            is Route.Second -> SecondScreen()
+            is MainRoute.First -> FirstScreen(dest.data, onChanged)
+            is MainRoute.Second -> SecondScreen()
         }
     }
 }
