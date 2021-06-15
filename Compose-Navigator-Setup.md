@@ -29,7 +29,7 @@ The `savedInstanceState` will ensure that all the necessary backstack operations
 
 Destinations can be represented as either an `enum` or a `sealed` class.
 
-The constructor parameters becomes the arguments for the destination screen. Note, only parcelables types are supported.
+The constructor parameters becomes the arguments for the destination screen. Note, only data types that can be stored in a bundle are supported.
 
 ```kotlin
 sealed class Route : Parcelable {
@@ -65,7 +65,7 @@ fun MainScreen(navigator: ComposeNavigator) {
 }
 ```
 
-Navigation to other destination is managed within the other respective `@Composable` screens. To go back programmatically you can call `controller.goBack`.
+Navigation to other destination is managed within the respective `@Composable` screens. To go back programmatically you can call `controller.goBack()`.
 
 Each `Setup` provides a unique instance of `Controller<T>` for managing destination & can be accessed by using `findController()` within child composables.
 

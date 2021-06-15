@@ -2,8 +2,24 @@ These are small tutorials that covers some specific implementation detail.
 
 ## Table of contents
 
+- [Navigating with arguments](#navigating-with-arguments)
 - [Navigating with animation](#navigating-with-animation)
 - [Navigate with single top instance or `popUpTo`](#navigate-with-single-top-instance-or-popUpTo)
+
+### Navigating with arguments
+
+When you declare a Route say a `sealed` class (shown in [Quick setup](https://github.com/KaustubhPatange/navigator/wiki/Compose-Navigator-Setup#define-a-route)), the constructor parameters of the individual destination becomes the argument for that destination.
+
+```kotlin
+// see Quick setup to see the full example.
+navigator.Setup(...) { controller, dest ->
+    when(dest) {
+        is Route.First -> FirstScreen(dest.data, onChanged)
+    }
+}
+```
+
+Kotlin's `is` keyword will smartly cast the `dest` to the type we specified.
 
 ### Navigating with animation
 
