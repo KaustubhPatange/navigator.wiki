@@ -33,10 +33,10 @@ The constructor parameters becomes the arguments for the destination screen. Not
 
 ```kotlin
 sealed class MainRoute : Parcelable {
-    @Parcelize
-    data class First(val data: String) : MainRoute(), Route
-    @Parcelize
-    data class Second(val data: String) : MainRoute(), Route
+    @Immutable @Parcelize
+    data class First(val data: String) : MainRoute()
+    @Immutable @Parcelize
+    data class Second(private val noArg: String = "") : MainRoute() // no arg route
 }
 
 @Composable // associated with MainRoute.First
@@ -46,9 +46,9 @@ fun FirstScreen(data: String, changed: (screen: Route) -> Unit) {...}
 fun SecondScreen() {...}
 ```
 
-You must also implement `com.kpstv.navigator.compose.Route` interface on each destination to ensure the correct working of `SaveStateProvider` across recomposition.
-
 The `Route` is parcelable as it will ensure that the state of navigation will persist accross configuration change.
+
+From above snippet, you can notice we have declared a private `noArg` parameter for `Second` screen. The reason is we should not use `object` or simple `class` to represent empty argument constructor because `SaveStateProvider` does not restore `rememberSaveable`s after process death. Read more about this issue [here](https://issuetracker.google.com/191059138).
 
 ### Setup Navigation in MainScreen
 
