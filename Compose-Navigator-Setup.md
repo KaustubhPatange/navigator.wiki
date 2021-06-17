@@ -7,7 +7,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var navigator: ComposeNavigator
     override fun onCreate(savedInstanceState: Bundle?) {
         ...
-        navigator = ComposeNavigator(this, savedInstanceState)
+        navigator = ComposeNavigator.with(this, savedInstanceState).initialize()
         setContent {
             ...
             MainScreen(navigator)
