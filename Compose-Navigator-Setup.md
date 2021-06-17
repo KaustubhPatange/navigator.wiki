@@ -21,7 +21,7 @@ fun MainScreen(navigator: ComposeNavigator) {
 }
 ```
 
-This will automatically manage back navigation whenever a backpress occurs. Navigator provides a property to temporarily disable back navigation on backpress using `navigator.isBackPressedEnabled`.
+This will automatically manage back navigation whenever a backpress occurs. You can disable default back navigation logic for backpress using `setDefaultBackPressEnabled(false)` when configuring Navigator from Builder options.
 
 The `savedInstanceState` will ensure that all the necessary backstack operations are saved (when appropriate lifecycle occurs) & will be restored after the configuration or process death.
 
