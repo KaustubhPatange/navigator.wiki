@@ -11,8 +11,7 @@ class MainActivity : AppCompatActivity(), FragmentNavigator.Transmitter {
     override fun onCreate(savedInstanceState: Bundle?) {
         super...
         // For Fragment setup use childFragmentManager
-        navigator = Navigator.with(this, savedInstanceState)
-            .setNavigator(FragmentNavigator::class)
+        navigator = FragmentNavigator.with(this, savedInstanceState)
             .initialize(findViewById(R.id.container))
 
         // Optional navigation options to be passed

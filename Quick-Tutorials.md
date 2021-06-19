@@ -11,8 +11,7 @@
 
 ```kotlin
 // initialize Navigator & with start destination as MyFragment.
-val navigator = Navigator.with(this, savedStateInstance)
-    .setNavigator(FragmentNavigator::class)
+val navigator = FragmentNavigator.with(this, savedStateInstance)
     .initialize(findViewById(R.id.fragment_container), /*optional*/ Destination.of(MyFragment::class))
 ```
 
