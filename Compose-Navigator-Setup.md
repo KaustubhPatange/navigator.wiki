@@ -32,7 +32,7 @@ Destinations can be represented as children of a `sealed` class.
 The constructor parameters becomes the arguments for the destination screen. Note, only data types that can be stored in a bundle are supported.
 
 ```kotlin
-sealed class MainRoute : Parcelable {
+sealed class MainRoute : Route {
     @Immutable @Parcelize
     data class First(val data: String) : MainRoute()
     @Immutable @Parcelize
@@ -46,7 +46,7 @@ fun FirstScreen(data: String, changed: (screen: Route) -> Unit) {...}
 fun SecondScreen() {...}
 ```
 
-The `Route` is parcelable as it will ensure that the state of navigation will persist accross configuration change.
+The `MainRoute` must implement `com.kpstv.navigation.compose.Route` interface which internally implements `Parcelable` to ensure that the state of navigation will persist accross configuration change.
 
 From above snippet, you can notice we have declared a private `noArg` parameter for `Second` screen. The reason is we should not use `object` or simple `class` to represent empty argument constructor because `SaveStateProvider` does not restore `rememberSaveable`s after process death. Read more about this issue [here](https://issuetracker.google.com/191059138).
 
