@@ -5,6 +5,7 @@ These are small tutorials that covers some specific implementation detail.
 - [Navigating with arguments](#navigating-with-arguments)
 - [Navigating with animation](#navigating-with-animation)
 - [Navigate with single top instance or `popUpTo`](#navigate-with-single-top-instance-or-popUpTo)
+- [Implementing Nested Navigation](#implementing-nested-navigation)
 
 ### Navigating with arguments
 
@@ -49,6 +50,28 @@ controller.navigateTo(dest) {
     popUpTo(dest) { // recursivly pops the backstack till the destination.
         inclusive = true // inclusive
         all = false // last added one will be chosen.
+    }
+}
+
+```
+
+### Implementing Nested Navigation
+
+When you call `navigator.Setup`, it binds the current `ComposeNavigator` to the `CompositionLocal` which can be retrived using `findComposeNavigator()`. It also binds the `Controller<T>` associated with the destination `T` for all the child composables which can be retrieved using `findController<T>()`.
+
+All you have to do is implement `navigator.Setup` for another screen where you want nested-navigation.
+
+Check out the [Basic Sample](https://github.com/KaustubhPatange/navigator/blob/master/samples/basic-sample) for a more clear example.
+
+```kotlin
+@Composable
+fun SecondScreen() { // nested to MainScreen
+    val mainController = findController<MainRoute>() // controller associated with MainRoute.
+    val navigator = findComposeNavigator()
+    navigator.Setup(initial = SecondRoute.First as SecondRoute) { controller, dest ->
+        when(dest) {
+            ...
+        }
     }
 }
 ```
