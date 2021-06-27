@@ -37,6 +37,8 @@ sealed class MainRoute : Route {
     data class First(val data: String) : MainRoute()
     @Immutable @Parcelize
     data class Second(private val noArg: String = "") : MainRoute() // no arg route
+
+    companion object { val key = MainRoute::class }
 }
 
 @Composable // associated with MainRoute.First
@@ -48,6 +50,8 @@ fun SecondScreen() {...}
 
 The `MainRoute` must implement `com.kpstv.navigation.compose.Route` interface which internally implements `Parcelable` to ensure that the state of navigation will persist accross configuration change.
 
+We also have declared a `key` variable in the `companion object` of the `MainRoute` (which will be used during _Setup_). This key will be used to uniquely identify the `Route` in the composition tree. This is how `findController<T>()` was able to find & retrieve the Controller associated with that specified key.
+
 From above snippet, you can notice we have declared a private `noArg` parameter for `Second` screen. The reason is we should not use `object` or simple `class` to represent empty argument constructor because `SaveStateProvider` does not restore `rememberSaveable`s after process death. Read more about this issue [here](https://issuetracker.google.com/191059138).
 
 ### Setup Navigation in MainScreen
@@ -55,7 +59,7 @@ From above snippet, you can notice we have declared a private `noArg` parameter 
 ```kotlin
 @Composable
 fun MainScreen(navigator: ComposeNavigator) {
-    navigator.Setup(initial = MainRoute.First as MainRoute) { controller, dest ->
+    navigator.Setup(key = MainRoute.key, initial = MainRoute.First("Hello world")) { controller, dest ->
         val onChanged: (screen: MainRoute) -> Unit = { value ->
             controller.navigateTo(value)
         }
@@ -69,7 +73,7 @@ fun MainScreen(navigator: ComposeNavigator) {
 
 Navigation to other destination is managed within the respective `@Composable` screens. To go back programmatically you can call `controller.goBack()`.
 
-Each `Setup` provides a unique instance of `Controller<T>` for managing destination & can be accessed by using `findController()` within child composables.
+Each `Setup` provides a unique instance of `Controller<T>` for managing destination & can be accessed by using `findController(key)` within child composables.
 
 A when statement is used to switch between different `@Composable` screens based on the target destination `dest`.
 

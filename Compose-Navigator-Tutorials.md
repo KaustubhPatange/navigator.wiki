@@ -68,7 +68,7 @@ Check out the [Basic Sample](https://github.com/KaustubhPatange/navigator/blob/m
 fun SecondScreen() { // nested to MainScreen
     val mainController = findController<MainRoute>() // controller associated with MainRoute.
     val navigator = findComposeNavigator()
-    navigator.Setup(initial = SecondRoute.First as SecondRoute) { controller, dest ->
+    navigator.Setup(key = SecondRoute.key, initial = SecondRoute.First()) { controller, dest ->
         when(dest) {
             ...
         }
