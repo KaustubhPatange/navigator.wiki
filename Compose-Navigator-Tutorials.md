@@ -24,18 +24,20 @@ Kotlin's `is` keyword will smartly cast the `dest` to the type we have specified
 
 ### Navigating with animation
 
-Navigator provides some custom `enter` (_FadeIn, SlideInRight, SlideInLeft, ShrinkIn_) & `exit` (_FadeOut, SlideOutRight, SlideOutLeft, ShrinkOut_) animation.
+Navigator allows you to set transitions for `target` and `current` destination.
+
+Each transition extends from `com.kpstv.navigation.compose.NavigatorTransition` interface which contains two important properties `forwardTransition` & `backwardTransition` (which you have to implement) that returns `Modifier` object.
+
+Suppose `A` is the target destination & `B` is the current destination. So when navigating from `A -> B`, forward transition will be played on `A` and backward transition will be played on `B` & vice-versa.
 
 ```kotlin
 controller.navigateTo(dest) {
     withAnimation {
-        enter = EnterAnimation.FadeIn
-        exit = ExitAnimation.FadeOut
+        target = SlideRight
+        current = Fade
     }
 }
 ```
-
-On back press/back navigation these enter, exit animation will be played in reversed order. These information is also preserved accross configuration & process death.
 
 ### Navigate with single top instance or `popUpTo`
 
