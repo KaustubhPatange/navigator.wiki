@@ -26,8 +26,6 @@ Kotlin's `is` keyword will smartly cast the `dest` to the type we have specified
 
 Navigator allows you to set transitions for `target` and `current` destination.
 
-Each transition extends from `com.kpstv.navigation.compose.NavigatorTransition` interface which contains two important properties `forwardTransition` & `backwardTransition` (which you have to implement) that returns `Modifier` object.
-
 Suppose `A` is the target destination & `B` is the current destination. So when navigating from `A -> B`, forward transition will be played on `A` and backward transition will be played on `B` & vice-versa.
 
 ```kotlin
@@ -35,6 +33,49 @@ controller.navigateTo(dest) {
     withAnimation {
         target = SlideRight
         current = Fade
+    }
+}
+```
+
+**Custom animations**
+
+Each transition extends from `com.kpstv.navigation.compose.NavigatorTransition` interface which contains two important properties `forwardTransition` & `backwardTransition` (which you have to implement) that returns `Modifier` object.
+
+Optionally you can override `animationSpec` property to provide a different `FiniteAnimationSpec<T>`.
+
+```kotlin
+// Create & expose custom transition
+public val Custom get() = CustomTransition.key
+
+private val CustomTransition = object : NavigatorTransition() {
+    override val forwardTransition: ComposeTransition = ComposeTransition { modifier, width, height, progress ->
+        modifier.then(Modifier /*...*/)
+    }
+    override val backwardTransition: ComposeTransition = ComposeTransition { modifier, width, height, progress ->
+        modifier.then(Modifier /*...*/)
+    }
+}
+```
+
+```kotlin
+// register transition when initializing ComposeNavigator
+class MainActivity : ComponentActivity() {
+    private lateinit var navigator: ComposeNavigator
+    override fun onCreate(savedInstanceState: Bundle?) {
+        ...
+        navigator = ComposeNavigator.with(this, savedInstanceState)
+            .registerTransitions(CustomTransition) // <--
+            .initialize()
+    }
+}
+```
+
+```kotlin
+// Use the Custom transition
+controller.navigateTo(dest) {
+    withAnimation {
+        target = Custom // our custom transition
+        current = Fade // built-in fade transition
     }
 }
 ```
