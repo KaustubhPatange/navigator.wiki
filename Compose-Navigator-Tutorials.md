@@ -6,6 +6,7 @@ These are small tutorials that covers some specific implementation detail.
 - [Navigating with animation](#navigating-with-animation)
 - [Navigate with single top instance or `popUpTo`](#navigate-with-single-top-instance-or-popUpTo)
 - [Implementing Nested Navigation](#implementing-nested-navigation)
+- [Implementing Dialogs](#implementing-dialogs)
 
 ### Navigating with arguments
 
@@ -118,3 +119,63 @@ fun SecondScreen() { // nested to MainScreen
     }
 }
 ```
+
+### Implementing Dialogs
+
+Dialogs in navigator are similar to `DialogFragment` from the View system. Here in Compose `androidx.compose.ui.window.Dialog` are composables shown in `android.view.Window` i.e above the actual `setContent` & are considered to be unique dialog destination in `navigator-compose` that are added or removed from the backStack.
+
+When you setup navigation with `navigator.Setup`, the controller that is used to manage the navigation for that `Route` is used create, show & close dialogs.
+
+Each dialog must extend from `com.kpstv.navigation.compose.DialogRoute`, they can be a `data` class where the constructor parameters becomes the argument for the dialog destination or `object` for no argument dialog destination.
+
+Check out the [Basic Sample](https://github.com/KaustubhPatange/navigator/blob/master/samples/basic-sample) for a more clear example.
+
+```kotlin
+@Parcelize
+data class MainDialog(val arg: String) : DialogRoute // arg dialog
+
+@Parcelize
+object CloseDialog : DialogRoute // no arg dialog
+
+fun MainScreen() {
+    navigator.Setup(key = ...) { controller, dest
+        when(dest) {
+            is ... -> {
+                /* destination content */
+
+                // Button to show main dialog
+                Button(onClick = {
+                    controller.showDialog(MainDialog(arg = "Test")) // <- Navigate to Main dialog.
+                 }) {
+                    Text("Show dialog")
+                }
+            }
+            ...
+        }
+
+        // setup main dialog
+        controller.CreateDialog(key = MainDialog::class) { dialogRoute, dismiss ->
+            /* your content */
+            Text(dialogRoute.arg) // <- Use of argument
+
+            // `dismiss` is a lamda function which can be invoked to
+            // close this dialog.
+            Button(onClick = dismiss) {
+                Text("Close")
+            }
+        }
+
+        // setup close dialog
+        controller.CreateDialog(key = CloseDialog::class) { _, dismiss ->
+            ...
+        }
+    }
+}
+```
+
+Note:
+
+- If dialog is not created using `controller.CreateDialog` & `controller.showDialog` is called to show the dialog, then an `IllegalStateException` is thrown.
+- If a dialog does not exist in the backStack & still tried to close it using `controller.closeDialog`, then an `IllegalStateException` is thrown.
+- You should avoid re-using `DialogRoute` to create multiple dialogs in the same `Controller` instance.
+- Similar to the navigation backStack you can query the dialog backStack using `controller.getAllDialogHistory()` which returns an immutable list of all the `DialogRoute` present in the backStack.
