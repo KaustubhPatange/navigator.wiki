@@ -27,9 +27,10 @@ Kotlin's `is` keyword will smartly cast the `dest` to the type we have specified
 
 Navigator allows you to set transitions for `target` and `current` destination.
 
-Suppose `A` is the target destination & `B` is the current destination. So when navigating from `A -> B`, forward transition will be played on `A` and backward transition will be played on `B` & vice-versa.
+Consider the following example, where we are navigating from current destination `A` to target `B` with animation.
 
 ```kotlin
+// current --> target
 controller.navigateTo(dest) {
     withAnimation {
         target = SlideRight
@@ -38,7 +39,15 @@ controller.navigateTo(dest) {
 }
 ```
 
-**Custom animations**
+`SlideRight` & `Fade` are few of the built-in transition (see [custom animations](#custom-animations) to built your own) you can apply to a destination.
+
+Each transition defines a **forward** & **backward** transition methods which will be choose by the navigator based on navigation. In the above example `SlideRight` transition is associated with `target` & `Fade` transition is associated with `current`.
+
+Since we are moving from `current -> target`, `SlideRight`'s **forward** transition will run on `target` & `Fade`'s **backward** transition will run on `current`. This will result in slide-in-right for `target` & fade out for `current`.
+
+During a back navigation (i.e on back press) these transition will be reversed i.e from moving `target -> current`, `Fade`'s **forward** transition will run on `current` & `SlideRight`'s **backward** transition will run on `target`. This will result in slide-out-right for `target` & fade in for `current`.
+
+#### Custom animations
 
 Each transition extends from `com.kpstv.navigation.compose.NavigatorTransition` interface which contains two important properties `forwardTransition` & `backwardTransition` (which you have to implement) that returns `Modifier` object.
 
