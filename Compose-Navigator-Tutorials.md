@@ -7,6 +7,7 @@ These are small tutorials that covers some specific implementation detail.
 - [Navigate with single top instance or `popUpTo`](#navigate-with-single-top-instance-or-popUpTo)
 - [Implementing Nested Navigation](#implementing-nested-navigation)
 - [Implementing Dialogs](#implementing-dialogs)
+- [Navigation in Dialogs](#navigation-in-dialogs)
 
 ### Navigating with arguments
 
@@ -163,19 +164,21 @@ fun MainScreen() {
         }
 
         // setup main dialog
-        controller.CreateDialog(key = MainDialog::class) { dialogRoute, dismiss ->
-            /* your content */
-            Text(dialogRoute.arg) // <- Use of argument
+        controller.CreateDialog(key = MainDialog::class) {
+            /* You are in DialogScope */
 
-            // `dismiss` is a lamda function which can be invoked to
+            /* your content */
+            Text(dialogRoute.arg) // <- /*this.dialogRoute*/ Use of argument
+
+            // `dismiss` is a function in DialogScope which can be invoked to
             // close this dialog.
-            Button(onClick = dismiss) {
+            Button(onClick = { dismiss() }) {
                 Text("Close")
             }
         }
 
         // setup close dialog
-        controller.CreateDialog(key = CloseDialog::class) { _, dismiss ->
+        controller.CreateDialog(key = CloseDialog::class) {
             ...
         }
     }
@@ -188,3 +191,28 @@ Note:
 - If a dialog does not exist in the backStack & still tried to close it using `controller.closeDialog`, then an `IllegalStateException` is thrown.
 - You should avoid re-using `DialogRoute` to create multiple dialogs in the same `Controller` instance.
 - Similar to the navigation backStack you can query the dialog backStack using `controller.getAllDialogHistory()` which returns an immutable list of all the `DialogRoute` present in the backStack.
+
+### Navigation in Dialogs
+
+When you create a dialog using `controller.CreateDialog` you are immediately in a `DialogScope` which contains some helpful functions. One of them is `dialogNavigator`.
+
+`dialogNavigator` is itself a `ComposeNavigator` which you can use to create navigation inside this `DialogScope` whether be nested, etc. This `ComposeNavigator` is separate from activity's `ComposeNavigator` i.e through `findComposeNavigator()`.
+
+Check out the [Basic Sample](https://github.com/KaustubhPatange/navigator/blob/master/samples/basic-sample) for a more clear example on navigation dialogs.
+
+```kotlin
+@Composable
+fun MainScreen() {
+    val controller = findController<MainRoute>()
+    controller.CreateDialog(key = SomeDialog::class) {
+        // inside DialogScope
+
+        // Setup navigation using `dialogNavigator`
+        dialogNavigator.Setup(key = ...) { controller, dest
+            when(dest) {
+                ...
+            }
+        }
+    }
+}
+```
