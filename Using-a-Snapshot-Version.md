@@ -1,5 +1,3 @@
-# Using a Snapshot Version of the Library
-
 If you like to depend on the cutting edge version of the `navigator` library, you can use the [snapshot versions](https://oss.sonatype.org/content/repositories/snapshots/io/github/kaustubhpatange/) that are published to [Sonatype](https://central.sonatype.org/)'s snapshot repository. These are updated on every commit to `master`.
 
 ```groovy
