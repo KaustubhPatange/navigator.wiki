@@ -59,6 +59,7 @@ Optionally you can override `animationSpec` property to provide a different `Fin
 public val Custom get() = CustomTransition.key
 
 private val CustomTransition = object : NavigatorTransition() {
+    override val key: TransitionKey = TransitionKey("a_unique_name")
     override val forwardTransition: ComposeTransition = ComposeTransition { modifier, width, height, progress ->
         modifier.then(Modifier /*...*/)
     }
