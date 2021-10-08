@@ -4,10 +4,13 @@ These are small tutorials that covers some specific implementation detail.
 
 - [Navigating with arguments](#navigating-with-arguments)
 - [Navigating with animation](#navigating-with-animation)
-- [Navigate with single top instance or `popUpTo`](#navigate-with-single-top-instance-or-popUpTo)
+  - [Creating custom animations](#custom-animations)
 - [Implementing Nested Navigation](#implementing-nested-navigation)
+- [Navigate with single top instance or `popUpTo`](#navigate-with-single-top-instance-or-popUpTo)
+- [Navigate with `goBackUntil` or `goBackToRoot`](#navigate-with-gobackuntil-or-gobacktoroot)
 - [Implementing Dialogs](#implementing-dialogs)
 - [Navigation in Dialogs](#navigation-in-dialogs)
+- [Managing `onBackPressed` manually](#managing-onbackpressed-manually)
 
 ### Navigating with arguments
 
@@ -92,24 +95,6 @@ controller.navigateTo(dest) {
 }
 ```
 
-### Navigate with single top instance or `popUpTo`
-
-```kotlin
-controller.navigateTo(dest) {
-    singleTop = true // makes sure that there is only one instance of this destination in backstack.
-}
-```
-
-```kotlin
-controller.navigateTo(dest) {
-    popUpTo(dest) { // recursivly pops the backstack till the destination.
-        inclusive = true // inclusive
-        all = false // last added one will be chosen.
-    }
-}
-
-```
-
 ### Implementing Nested Navigation
 
 When you call `navigator.Setup`, it binds the current `ComposeNavigator` to the `CompositionLocal` which can be retrived using `findComposeNavigator()`. It also binds the `Controller<T>` associated with the destination `T` for all the child composables which can be retrieved using `findController<T>()`.
@@ -130,6 +115,69 @@ fun SecondScreen() { // nested to MainScreen
     }
 }
 ```
+
+### Navigate with single top instance or `popUpTo`
+
+```kotlin
+controller.navigateTo(dest) {
+    singleTop = true // makes sure that there is only one instance of this destination in backstack.
+}
+```
+
+```kotlin
+controller.navigateTo(dest) {
+    popUpTo(Route::class) { // recursivly pops the backstack till the destination.
+        inclusive = true // inclusive
+        all = false // last added one will be chosen.
+    }
+}
+
+```
+
+### Navigate with `goBackUntil` or `goBackToRoot`
+
+Both `Controller<T>` & `ComposeNavigator` support this functionality.
+
+- `goBackUntil(dest)` - is similar to `popUntil` feature where a destination is recursively popped until the specified destination is met.
+- `goBackToRoot()` - provides a jump to root functionality, for eg: `A -> B -> C -> D` becomes `A` more like `goBackUntil(A)`.
+
+**Note**: These features may not be stable for `ComposeNavigator` as determining parent routes from nested navigation is tricky & sometimes produce incorrect/unexpected results. For now you need to optin `@UnstableNavigatorApi` to use them.
+
+```kotlin
+A -> B -> C -> D
+
+controller.goBackUntil(B, inclusive = false) // produces: A -> B
+controller.goBackUntil(B, inclusive = true)  // produces: A
+controller.goBackToRoot()                    // produces: A
+```
+
+```kotlin
+Examples:
+
+1. [s = {1,2,3} , n = {1,2} , t = {1,2}] -> target is "n:2" (inclusive)
+=> navigator.goBackUntil(n:2, inclusive = true) // produces [s = {1,2,3} , n = {1}]
+
+2. [s = {1,2,3} , n = {1,2} , t = {1,2}] -> target is "n:2" (not inclusive)
+=> navigator.goBackUntil(n:2, inclusive = false) // produces [s = {1,2,3} , n = {1,2} , t = {1}]
+
+Reason: n:2 serves as nested navigation for t which means it cannot exist unless t is present
+        which is why not inclusive keeps t:1 which is the intial route for that nested navigation.
+
+3. [s = {1,2,3} , n = {1,2} , t = {1,2}] -> target is "n:1" (inclusive)
+=> navigator.goBackUntil(n:1, inclusive = true) // produces [s = {1,2}]
+
+Reason: s:3 serves as nested navigation for n which means it cannot exist unless n is present
+        which is why inclusive also removes s:3 which serves nothing more than just a route for
+        nested navigation for n.
+
+4. [s = {1} , n = {1} , t = {1,2}] -> target is t:1 (inclusive)
+=> navigator.goBackUntil(t:1, inclusive = true) // produces [s = {1} , n = {1} , t = {1}]
+
+Reason: Only t:2 was removed, the reason is same both s:1 & n:1 serves as nested navigation for
+        their consecutive route hence they cannot exist one way the other.
+```
+
+- Refer to [the tests](https://github.com/KaustubhPatange/navigator/blob/a1ef5ffdc019409dca8f78b01e9c271bca7a4b00/navigator-compose/navigator-compose/src/androidTest/java/com/kpstv/navigation/compose/ComposeNavigatorTests.kt#L412-L634) for more examples.
 
 ### Implementing Dialogs
 
@@ -213,6 +261,35 @@ fun MainScreen() {
             when(dest) {
                 ...
             }
+        }
+    }
+}
+```
+
+### Managing `onBackPressed` manually
+
+The current implementation of `ComposeNavigator` registers a `BackPressDispatcher` to automatically handle back press logic i.e back navigation for you. However there might be a case where you need full control over backpress logic.
+
+In such case `ComposeNavigator` exposes 2 methods `canGoBack() : Boolean` & `goBack()` which does what is says.
+
+But first you need to disable the built-in backpress logic.
+
+```kotlin
+class MainActivity : ComponentActivity() {
+    private lateinit var navigator: ComposeNavigator
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        ...
+        navigator = ComposeNavigator.with(...)
+            .disableDefaultBackPressLogic() // <--
+            .initialize()
+    }
+
+    override fun onBackPressed() {
+        if (navigator.canGoBack()) {
+            navigator.goBack()
+        } else {
+            super.onBackPressed()
         }
     }
 }
