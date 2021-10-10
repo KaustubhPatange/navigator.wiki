@@ -60,6 +60,6 @@ class FirstFragment : ValueFragment(R.layout...) {
 
     // Type safe args. The data types that can be parceled are supported.
     @Parcelize
-    data class Args(val data: String, ...) : BaseArgs(), Parcelable
+    data class Args(val data: String, ...) : BaseArgs()
 }
 ```

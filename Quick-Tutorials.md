@@ -51,7 +51,7 @@ data class MyArgs(
     val name: String,
     val age: Int
     // any other types that can be parceled or serialized.
-) : BaseArgs(), Parcelable
+) : BaseArgs()
 ```
 
 - Create the args & navigate to the destination fragment.
