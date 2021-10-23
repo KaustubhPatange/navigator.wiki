@@ -38,7 +38,7 @@ sealed class MainRoute : Route {
     @Immutable @Parcelize
     data class Second(private val noArg: String = "") : MainRoute() // no arg route
 
-    companion object { val key = MainRoute::class }
+    companion object Key : Route.Key<MainRoute> // <-- Unique key for the root
 }
 
 @Composable // associated with MainRoute.First
