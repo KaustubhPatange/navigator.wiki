@@ -11,6 +11,7 @@ These are small tutorials that covers some specific implementation detail.
 - [Implementing Dialogs](#implementing-dialogs)
 - [Navigation in Dialogs](#navigation-in-dialogs)
 - [Managing `onBackPressed` manually](#managing-onbackpressed-manually)
+- [Reusing Routes in Navigation](#reusing-routes-in-navigation)
 
 ### Navigating with arguments
 
@@ -294,3 +295,45 @@ class MainActivity : ComponentActivity() {
     }
 }
 ```
+
+### Reusing Routes in Navigation
+
+There might be a case where you wan't to reuse a `Route` in a nested navigation.
+
+Quoting from PR [#19](https://github.com/KaustubhPatange/navigator/pull/19), Consider a bottom navigation implementation with two tabs A & B both of them set nested navigation of C which has a child destination D. Now suppose we are in A -> C and there is a requirement to go to D. The question is how should we navigate to D because the system needs to know whether it is in A or B to then go to A -> C -> D or B -> C -> D.
+
+If your requirement is a similar case to above, then you may need to reuse existing `Route`. In an ideal case you must avoid reusing `Route`s for a navigation.
+
+Typically when you declare a route you write a sealed class something like,
+
+```kotlin
+sealed class MyRoute : Route {
+    @Immutable @Parcelize
+    data class ChildRoute1(...) : MyRoute()
+    
+    @Immutable @Parcelize
+    data class ChildRoute2(...) : MyRoute()
+
+    companion object Key : RouteKey<MyRoute>
+}
+
+// To use it,
+navigator.Setup(key = MyRoute.key, ...) {
+    ...
+}
+```
+
+Here, as you can see we are declaring a navigation with key `MyRoute.key` of type `MyRoute`. You cannot reuse the same key again as navigation backstack depends on a unique key but what you can do is declare a different key for this type as,
+
+```kotlin
+sealed class ReusableRouteKey { 
+    companion object : RouteKey<MyRoute> // different key but of same type
+}
+
+// To use it,
+navigator.Setup(key = ReusableRouteKey.key, ...) {
+    ...
+}
+```
+
+When you set a `Controller<T>` to this navigation, you can easily navigate to any destination of type `MyRoute` so in a sense we've declared a new key for this navigation `ReusableRouteKey.key` thus reusing existing Route. 
