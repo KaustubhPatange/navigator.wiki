@@ -398,7 +398,7 @@ Though this seems helpful it comes with a drawback. If you read [Reusing Routes 
 
 In those cases, if you reuse routes you will be presented with the existing instance of `LifecycleController`, this is because (as mentioned above) they are tied to the destination & not the navigation scope. So suppose if you are using a `ViewModel` in that destination, chances are it will provide you an existing instance from the `ViewModelStore`.
 
-To avoid such ambiguity when reusing routes it is necessary that you use `key` when constructing a `ViewModel`.
+To avoid such ambiguity when reusing routes it is necessary that you specify a `key` when constructing a `ViewModel`.
 
 ```kotlin
 navigator.Setup(...) {
