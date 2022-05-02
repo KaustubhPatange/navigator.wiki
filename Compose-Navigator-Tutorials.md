@@ -12,6 +12,9 @@ These are small tutorials that covers some specific implementation detail.
 - [Navigation in Dialogs](#navigation-in-dialogs)
 - [Managing `onBackPressed` manually](#managing-onbackpressed-manually)
 - [Reusing Routes in Navigation](#reusing-routes-in-navigation)
+- [Navigation Scoped ViewModels](#navigation-scoped-viewmodels)
+    - [Support for Hilt](#support-for-hilt)
+    - [Limitation with Reusable Routes](#limitation-with-reusable-routes)
 
 ### Navigating with arguments
 
@@ -337,3 +340,71 @@ navigator.Setup(key = ReusableRouteKey.key, ...) {
 ```
 
 When you set a `Controller<T>` to this navigation, you can easily navigate to any destination of type `MyRoute` so in a sense we've declared a new key for this navigation `ReusableRouteKey.key` thus reusing existing Route. 
+
+
+### Navigation Scoped ViewModels
+
+Quoting from PR [#20](https://github.com/KaustubhPatange/navigator/pull/20), each destination `Route` has a `LifecycleController` which manages the `SavedStateRegistry` & `ViewModelStore` through their owner classes.
+
+So each `ViewModel` (created using `AbstractSavedStateViewModelFactory` for `SavedStateHandle`) will be scoped to the destination.
+
+```kotlin
+sealed class MyRoute {
+    @Parcelize
+    data class First(...) : MyRoute()
+    @Parcelize
+    data class Second(...) : MyRoute() 
+
+    companion object : RouteKey<MyRoute>
+}
+
+class MyViewModel : ViewModel()
+
+navigator.Setup(key = MyRoute.key, ...) { dest ->
+    when(dest) {
+        is First -> {
+            val viewModel = viewModel<MyViewModel>(factory = ...) // <- Scoped to MyRoute.First
+        }
+        is Second -> {
+            val viewModel = viewModel<MyViewModel>(factory = ...) // <- Scoped to MyRoute.Second
+        }
+    }
+}
+```
+#### Support for Hilt
+
+The library supports creation of `ViewModel`s that are injected using Hilt DI through an additional dependency `io.github.kaustubhpatange:navigator-compose-hilt:<version>`.
+
+The sample shows the usage of the library.
+
+```kotlin
+@HiltViewModel
+class MyViewModel @Inject constructor(...): ViewModel()
+
+navigator.Setup(...) { dest ->
+    when(dest) {
+        ... -> {
+            val viewModel = hiltViewModel<MyViewModel>() // <--
+        }
+    }
+}
+```
+
+#### Limitation with Reusable Routes
+
+If you look at the implementation on how this feature is implemented (PR [#20](https://github.com/KaustubhPatange/navigator/pull/20)), you'll notice that `LifecycleController` is tied to the `Route` destination & not the scope of the navigation which means it will live as long as destination is in the backstack. This is good because now you have a defined entry when the destination is active & when it's not.
+
+Though this seems helpful it comes with a drawback. If you read [Reusing Routes in Navigation](#reusing-routes-in-navigation), the whole point of reusing routes is to implement a complex navigation where you don't know your current navigation position to move forward or backward (although this can be easily solved with `CompositionLocal` & other various approaches). Practically you should avoid it to implement an ideal & predictable navigation but sometimes this is not the case. 
+
+In those cases, if you reuse routes you will be presented with the existing instance of `LifecycleController`, this is because (as mentioned above) they are tied to the destination & not the navigation scope. So suppose if you are using a `ViewModel` in that destination, chances are it will provide you an existing instance from the `ViewModelStore`.
+
+To avoid such ambiguity when reusing routes it is necessary that you use `key` when constructing a `ViewModel`.
+
+```kotlin
+navigator.Setup(...) {
+    ...
+    val viewModel = viewModel<MyViewModel>(key = "a-key", ...) // <--
+}
+```
+
+This will make sure that a fresh instance is provided to you associated with the given key. You can change the logic to provide a dynamic key when reusing routes based on your destination position in the navigation backstack.
