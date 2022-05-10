@@ -15,6 +15,7 @@ These are small tutorials that covers some specific implementation detail.
 - [Navigation Scoped ViewModels](#navigation-scoped-viewmodels)
     - [Support for Hilt](#support-for-hilt)
     - [Limitation with Reusable Routes](#limitation-with-reusable-routes)
+- [Lifecycle events in Navigation `Route`s](#lifecycle-events-in-navigation-routes)
 
 ### Navigating with arguments
 
@@ -68,9 +69,11 @@ public val Custom get() = CustomTransition.key
 private val CustomTransition = object : NavigatorTransition() {
     override val key: TransitionKey = TransitionKey("a_unique_name")
     override val forwardTransition: ComposeTransition = ComposeTransition { modifier, width, height, progress ->
+        // "progress" goes from 0f -> 1f
         modifier.then(Modifier /*...*/)
     }
     override val backwardTransition: ComposeTransition = ComposeTransition { modifier, width, height, progress ->
+        // "progress" goes from 0f -> 1f
         modifier.then(Modifier /*...*/)
     }
 }
@@ -408,3 +411,54 @@ navigator.Setup(...) {
 ```
 
 This will make sure that a fresh instance is provided to you associated with the given key. You can change the logic to provide a dynamic key when reusing routes based on your destination position in the navigation backstack.
+
+### Lifecycle events in Navigation `Route`s
+
+Each destination you declare by extending the `Route` or `DialogRoute` class contains a `LifecycleController` property which you can access using `route.lifecycleController`. 
+
+This `LifecycleController` is a `SavedStateRegistryOwner` & a `ViewModelStoreOwner` which means this class manages your `ViewModel` instances as well as `SavedStateHandle` & any `rememberSaveables`.
+
+When you navigate to a destination this `LifecycleController`'s values are bind to `LocalSavedStateRegistryOwner` & `LocalViewModelStoreOwner` of `CompositionLocalProvider` respectively which you can access using the `.current` property on them. This is the reason why you can create a `ViewModel` scoped to a destination so that things get saved & restored at appropriate lifecycle events.
+
+Now that all peices are together, let's see how this affects during navigation.
+
+```kotlin
+navigator.navigateTo(A) 
+// A -> onCreate -> onStart -> onResume
+// backstack = [A]
+
+navigator.navigateTo(B) 
+// A -> onPause -> onStop
+// B -> onCreate -> onStart -> onResume
+// backstack = [A, B]
+
+navigator.goBack()
+// B -> onPause -> onStop -> onDestroy
+// A -> onStart -> onResume
+// backstack = [A]
+```
+
+Apart from navigation, they also respond to `Activity`'s lifecycle as well. You can observe this event changes by adding a `LifecycleEventObserver` to your `Route` class when they are initialized.
+
+```kotlin
+class MyObserver(private val route: Route) : LifecycleEventObserver {
+    override fun onStateChanged(source: LifecycleOwner, event: Lifecycle.Event) {
+        Log.d("LifecycleEvent", "${route::class.qualifiedName} -> $event")
+    }
+}
+
+sealed class MyRoute : Route {
+    data class First(...) : MyRoute() {
+        init {
+            lifecycleController.lifecycle.addObserver(MyObserver(this))
+        }
+    }
+    data class Second(...) : MyRoute() {
+        init {
+            lifecycleController.lifecycle.addObserver(MyObserver(this))
+        }
+    }
+
+    companion object Key : Route.Key<MyRoute>
+}
+```
