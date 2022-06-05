@@ -4,10 +4,9 @@ This setup is an excerpt from [Basic Sample](/samples/basic-sample) app.
 
 ```kotlin
 class MainActivity : ComponentActivity() {
-    private lateinit var navigator: ComposeNavigator
     override fun onCreate(savedInstanceState: Bundle?) {
         ...
-        navigator = ComposeNavigator.with(this, savedInstanceState).initialize()
+        val navigator = ComposeNavigator.with(this, savedInstanceState).initialize()
         setContent {
             ...
             MainScreen(navigator)
@@ -50,7 +49,7 @@ fun SecondScreen() {...}
 
 The `MainRoute` must implement `com.kpstv.navigation.compose.Route` interface which internally implements `Parcelable` to ensure that the state of navigation will persist accross configuration change.
 
-We also have declared a `key` variable in the `companion object` of the `MainRoute` (which will be used during _Setup_). This key will be used to uniquely identify the `Route` in the composition tree. This is how `findController<T>()` was able to find & retrieve the Controller associated with that specified key.
+We also have declared a `key` variable in the `companion object` of the `MainRoute` (which will be used during _Setup_). This key will be used to uniquely identify the `Route` in the composition tree. This is how `findNavController<T>()` was able to find & retrieve the Controller associated with that specified key.
 
 From above snippet, you can notice we have declared a private `noArg` parameter for `Second` screen. The reason is we should not use `object` or simple `class` to represent empty argument constructor because `SaveStateProvider` does not restore `rememberSaveable`s after process death. Read more about this issue [here](https://issuetracker.google.com/191059138).
 
@@ -59,9 +58,13 @@ From above snippet, you can notice we have declared a private `noArg` parameter 
 ```kotlin
 @Composable
 fun MainScreen(navigator: ComposeNavigator) {
-    navigator.Setup(key = MainRoute.key, initial = MainRoute.First("Hello world")) { controller, dest ->
+    // create instance of navigation controller to manage
+    // navigation of type MainRoute.
+    val navController = rememberNavController<MainRoute>()
+
+    navigator.Setup(key = MainRoute.key, initial = MainRoute.First("Hello world"), controller = navController) { dest ->
         val onChanged: (screen: MainRoute) -> Unit = { value ->
-            controller.navigateTo(value)
+            navController.navigateTo(value)
         }
         when (dest) {
             is MainRoute.First -> FirstScreen(dest.data, onChanged)
@@ -73,7 +76,7 @@ fun MainScreen(navigator: ComposeNavigator) {
 
 Navigation to other destination is managed within the respective `@Composable` screens. To go back programmatically you can call `controller.goBack()`.
 
-Each `Setup` provides a unique instance of `Controller<T>` for managing destination & can be accessed by using `findController(key)` within child composables.
+Each `Setup` provides a unique instance of `Controller<T>` for managing destination & can be accessed by using `findNavController(key)` within child composables.
 
 A when statement is used to switch between different `@Composable` screens based on the target destination `dest`.
 
