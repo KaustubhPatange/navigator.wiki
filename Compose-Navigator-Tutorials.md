@@ -374,6 +374,8 @@ navigator.Setup(key = MyRoute.key, ...) { dest ->
     }
 }
 ```
+
+If your navigation setup is a nested navigation, then you can scope your `ViewModel` to parent navigation by instantiating with parent destination through `Controller<T>.parentRoute`. This is effectively what is called as Navigation Scoped ViewModel.
 #### Support for Hilt
 
 The library supports creation of `ViewModel`s that are injected using Hilt DI through an additional dependency `io.github.kaustubhpatange:navigator-compose-hilt:<version>`.
