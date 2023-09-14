@@ -10,6 +10,7 @@ These are small tutorials that covers some specific implementation detail.
 - [Navigate with `goBackUntil` or `goBackToRoot`](#navigate-with-gobackuntil-or-gobacktoroot)
 - [Implementing Dialogs](#implementing-dialogs)
 - [Navigation in Dialogs](#navigation-in-dialogs)
+- [Extending Dialogs as Bottom Sheet](#extending-dialogs-as-bottom-sheet)
 - [Managing `onBackPressed` manually](#managing-onbackpressed-manually)
 - [Reusing Routes in Navigation](#reusing-routes-in-navigation)
 - [Navigation Scoped ViewModels](#navigation-scoped-viewmodels)
@@ -273,6 +274,31 @@ fun MainScreen() {
 }
 ```
 
+### Extending Dialogs as Bottom Sheet
+There is no official implementation of Bottom Sheets in `ComposeNavigator`, but there is an example of it in the sample app based on `Dialog` composable.
+
+If you think about the `View` world, bottom sheets are nothing but a Dialog whose content shifts from bottom hence the name `BottomSheetDialog` or `BottomSheetDialogFragment`. However with Compose we were introduced to `ModelBottomSheetLayout` composable which wraps the content to slide from bottom.
+
+The problem with this approach is the constraint that is imposed on sheet's height or width are determined by the parent composable of `ModelBottomSheetLayout`. So to create a full width / height bottom sheet you would need to wrap your root with `ModelBottomSheetLayout` and use some ways to trigger the sheet (maybe using `CompositionLocal`, etc.).
+
+For eg: In the sample app `MainScreen.kt` file, 
+```kotlin
+// reference: https://github.com/KaustubhPatange/navigator/blob/acd5269885b4fcc7dd38fb9e53f30f005bab0035/navigator-compose/samples/basic-sample/src/main/java/com/kpstv/navigation/compose/sample/ui/screens/MainScreen.kt
+
+fun MainScreen() {
+    navigator.Setup(key = ...) { controller, dest
+        ...
+        // setup close dialog
+        controller.CreateDialog(key = CloseDialog::class) {
+            BottomSheet(this) {
+                // your content
+                ...
+            }
+        }
+    }
+}
+```
+
 ### Managing `onBackPressed` manually
 
 The current implementation of `ComposeNavigator` registers a `BackPressDispatcher` to automatically handle back press logic i.e back navigation for you. However there might be a case where you need full control over backpress logic.
@@ -375,7 +401,7 @@ navigator.Setup(key = MyRoute.key, ...) { dest ->
 }
 ```
 
-If your navigation setup is a nested navigation, then you can scope your `ViewModel` to parent navigation by instantiating with parent destination through `Controller<T>.parentRoute.lifecycleController`. This is effectively what is called as Navigation Scoped ViewModel.
+If your navigation setup is a nested navigation, then you can scope your `ViewModel` to parent navigation by instantiating with parent destination through `Controller<T>.parentRoute`. This is effectively what is called as Navigation Scoped ViewModel.
 #### Support for Hilt
 
 The library supports creation of `ViewModel`s that are injected using Hilt DI through an additional dependency `io.github.kaustubhpatange:navigator-compose-hilt:<version>`.
